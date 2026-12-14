@@ -1,0 +1,178 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Thumbnail review</title>
+<style>
+:root{--accent:#3CADFF;--dark:#0B0B0C;--light:#F4F4F2;--panel:#151517;--line:#26262a;--mut:#8a8a90}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--dark);color:var(--light);font:14px/1.45 -apple-system,'DM Sans',system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--dark);z-index:10}
+header h1{font-size:15px;font-weight:700}
+header .v{color:var(--mut)}
+header .sp{flex:1}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
+.ghost{background:#222226;color:var(--light)} .ghost:hover{background:#2c2c31}
+.go{background:var(--accent);color:#04121d} .go:hover{filter:brightness(1.1)}
+button:disabled{opacity:.4;cursor:default}
+main{display:grid;grid-template-columns:1fr 360px;gap:0;min-height:calc(100vh - 57px)}
+.stage{padding:22px 26px;overflow:auto}
+.viewer{position:relative;width:100%;max-width:1100px;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;cursor:crosshair;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.viewer img{width:100%;height:100%;display:block;user-select:none}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--accent);color:#04121d;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.pin.done{background:#3a3a40;color:#bbb}
+.pin.hot{transform:scale(1.25)}
+.hint{color:var(--mut);font-size:12px;margin:8px 2px 0}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:26px 0 10px}
+.feed{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 14px;max-width:1100px}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;background:#222}
+.card .t{font-weight:600;font-size:13px;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .m{color:var(--mut);font-size:12px}
+.card.you img{outline:3px solid var(--accent);outline-offset:3px}
+.mobile{display:flex;gap:12px;flex-wrap:wrap}
+.mrow{display:flex;gap:8px;width:340px;background:#0f0f11;padding:8px;border-radius:8px}
+.mrow img{width:168px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.mrow div{font-size:12px;font-weight:600}
+aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;max-height:calc(100vh - 57px);position:sticky;top:57px}
+.vers{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.vers button{flex:none;padding:6px 12px;background:#222226;color:var(--light)}
+.vers button.on{background:var(--accent);color:#04121d}
+.concept{padding:12px 14px;border-bottom:1px solid var(--line);color:#c8c8cc;font-size:13px}
+.notes{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.note{background:#1d1d20;border:1px solid var(--line);border-radius:8px;padding:10px}
+.note.hot{border-color:var(--accent)}
+.note .h{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin-bottom:6px}
+.note .n{background:var(--accent);color:#04121d;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
+.note textarea{width:100%;background:transparent;color:var(--light);border:0;resize:vertical;font:inherit;min-height:38px;outline:none}
+.note .reply{margin-top:8px;padding:8px;border-radius:6px;background:#10202c;color:#bfe3ff;font-size:13px}
+.note .x{margin-left:auto;background:none;color:var(--mut);padding:0 4px}
+.old{opacity:.55}
+.add{padding:12px 14px;border-top:1px solid var(--line)}
+.add textarea{width:100%;background:#1d1d20;color:var(--light);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;min-height:60px;resize:vertical}
+.add button{margin-top:8px;width:100%}
+.banner{margin:0 0 14px;padding:12px 16px;border-radius:8px;background:#0e2a17;color:#9ff0b8;font-weight:600;max-width:1100px}
+.banner.off{background:#2a1414;color:#ffb4b4}
+.banner.wait{background:#1d1d20;color:#ccc}
+.empty{color:var(--mut);padding:20px 0}
+</style></head>
+<body>
+<header><h1 id="name">Thumbnail review</h1><span class="v" id="vlabel"></span><span class="sp"></span>
+<button class="ghost" id="send">Send notes</button><button class="go" id="approve">Approve</button></header>
+<main>
+<section class="stage">
+  <div id="banner"></div><div class="banner off" id="offline" style="display:none">The review server is not running, so notes cannot save right now. If you just sent notes, Claude is working on the next version and this page reconnects by itself. Otherwise, ask Claude to reopen the thumbnail review.</div>
+  <div class="viewer" id="viewer"><img id="img" alt=""></div>
+  <p class="hint">Click anywhere on the thumbnail to pin a note there. Notes save as you type.</p>
+  <h2>In the feed (desktop)</h2><div class="feed" id="feed"></div>
+  <h2>On a phone</h2><div class="mobile" id="mobile"></div>
+</section>
+<aside>
+  <div class="vers" id="vers"></div>
+  <div class="concept" id="concept"></div>
+  <div class="notes" id="notes"></div>
+  <div class="add"><textarea id="general" placeholder="A note on the whole thumbnail..."></textarea><button class="ghost" id="addGeneral">Add note</button></div>
+</aside>
+</main>
+<script>
+let S = null, cur = null, hot = null, timers = {};
+const $ = id => document.getElementById(id);
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : n;
+let offline = false;
+function setOffline(v) { offline = v; document.getElementById('offline').style.display = v ? 'block' : 'none'; }
+const api = (p, b) => fetch(p, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)})
+  .then(r => { if (!r.ok) throw new Error(r.status); setOffline(false); return r.json(); })
+  .catch(e => { setOffline(true); throw e; });
+// heartbeat: notice when the review server stops (it stops after Send notes / Approve, until Claude restarts it)
+setInterval(() => fetch('/api/state').then(r => { if (r.ok && offline) { setOffline(false); load(true); } }).catch(() => setOffline(true)), 4000);
+
+async function load(keep) {
+  S = await (await fetch('/api/state')).json();
+  if (!S.versions.length) { $('banner').innerHTML = '<div class="banner wait">No version built yet.</div>'; return; }
+  const latest = S.versions[S.versions.length - 1].version;
+  if (!keep || cur === null || !S.versions.find(v => v.version === cur)) cur = latest;
+  render();
+}
+function vnotes(v) { return S.notes.filter(n => n.version === v); }
+function pinNo(v) { const m = {}; vnotes(v).filter(n => n.x != null).forEach((n, i) => m[n.id] = i + 1); return m; }
+function render() {
+  const v = S.versions.find(x => x.version === cur), latest = S.versions[S.versions.length - 1].version;
+  $('name').textContent = (S.meta.name || 'Thumbnail') + ' · thumbnail';
+  $('vlabel').textContent = `v${cur}` + (cur === latest ? ' (latest)' : '');
+  $('img').src = `/file/v${cur}.png?t=${v.created}`;
+  $('vers').innerHTML = S.versions.map(x => `<button class="${x.version === cur ? 'on' : ''}" onclick="cur=${x.version};render()">v${x.version}</button>`).join('');
+  $('concept').innerHTML = (v.concept ? `<b>Concept:</b> ${esc(v.concept)}` : '') + (v.changes ? `<br><b>Changed:</b> ${esc(v.changes)}` : '');
+  const ap = S.approved;
+  $('banner').innerHTML = ap ? `<div class="banner">Approved v${ap.version}. Saved to ${esc(ap.jpg)}. Notes are closed.</div>` : '';
+  $('approve').disabled = !!ap; $('send').disabled = !!ap;
+  $('approve').textContent = ap ? 'Approved' : `Approve v${cur}`;
+  // pins
+  document.querySelectorAll('.pin').forEach(p => p.remove());
+  const nums = pinNo(cur);
+  vnotes(cur).filter(n => n.x != null).forEach(n => {
+    const p = document.createElement('div'); p.className = 'pin' + (n.reply ? ' done' : '') + (hot === n.id ? ' hot' : '');
+    p.style.left = n.x * 100 + '%'; p.style.top = n.y * 100 + '%'; p.textContent = nums[n.id];
+    p.onclick = e => { e.stopPropagation(); hot = n.id; render(); document.querySelector(`[data-id="${n.id}"] textarea`)?.focus(); };
+    $('viewer').appendChild(p);
+  });
+  // notes: this version first, earlier versions below
+  const mine = vnotes(cur), older = S.notes.filter(n => n.version < cur);
+  $('notes').innerHTML = (mine.length ? '' : '<div class="empty">No notes on this version yet.</div>') +
+    mine.map(n => noteHTML(n, nums[n.id], false)).join('') +
+    (older.length ? '<h2 style="margin:12px 0 4px">Earlier versions</h2>' + older.slice().reverse().map(n => noteHTML(n, null, true)).join('') : '');
+  document.querySelectorAll('.note textarea').forEach(t => t.oninput = () => saveText(t.closest('.note').dataset.id, t.value));
+  // feed
+  const you = `<div class="card you"><img src="/file/v${cur}.png?t=${v.created}"><div class="t">${esc(v.title || S.meta.name || '')}</div><div class="m">Sydney Poeira · new</div></div>`;
+  const refs = S.feed.map(f => `<div class="card"><img src="/ref/${f.n}"><div class="t">${esc(f.title)}</div><div class="m">${esc(f.channel)} · ${fmt(f.views)} views</div></div>`);
+  refs.splice(Math.min(2, refs.length), 0, you);
+  $('feed').innerHTML = refs.join('');
+  $('mobile').innerHTML = [`<div class="mrow"><img src="/file/v${cur}.png?t=${v.created}"><div>${esc(v.title || S.meta.name || '')}</div></div>`,
+    ...S.feed.slice(0, 3).map(f => `<div class="mrow"><img src="/ref/${f.n}"><div>${esc(f.title)}</div></div>`)].join('');
+}
+function noteHTML(n, num, old) {
+  return `<div class="note ${old ? 'old' : ''} ${hot === n.id ? 'hot' : ''}" data-id="${n.id}">
+    <div class="h">${num ? `<span class="n">${num}</span>` : ''}<span>v${n.version}${n.x == null ? ' · whole thumbnail' : ''}</span>
+    ${old || n.reply ? '' : `<button class="x" onclick="del('${n.id}')">✕</button>`}</div>
+    <textarea ${old || n.reply ? 'readonly' : ''} placeholder="What should change here?">${esc(n.text || '')}</textarea>
+    ${n.reply ? `<div class="reply">${esc(n.reply)}</div>` : ''}</div>`;
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+function saveText(id, text) {
+  const n = S.notes.find(x => x.id === id); if (n) n.text = text;
+  clearTimeout(timers[id]); timers[id] = setTimeout(() => api('/api/note', {id, text}), 350);
+}
+async function del(id) { await api('/api/note', {id, delete: true}); S.notes = S.notes.filter(n => n.id !== id); render(); }
+$('viewer').onclick = async e => {
+  if (S.approved) return alert(`v${S.approved.version} is approved and saved, so notes are closed. Ask Claude to reopen it if you want more changes.`);
+  if (offline) return alert('The review server is not running, so this note cannot save. Ask Claude to reopen the thumbnail review.');
+  const r = $('viewer').getBoundingClientRect();
+  const x = +((e.clientX - r.left) / r.width).toFixed(3), y = +((e.clientY - r.top) / r.height).toFixed(3);
+  const area = (x < .4 ? 'left' : x > .6 ? 'right' : 'center') + '-' + (y < .35 ? 'top' : y > .65 ? 'bottom' : 'middle');
+  const {id} = await api('/api/note', {version: cur, x, y, text: '', pin_label: area});
+  S.notes.push({id, version: cur, x, y, text: '', pin_label: area}); hot = id; render();
+  document.querySelector(`[data-id="${id}"] textarea`).focus();
+};
+$('addGeneral').onclick = async () => {
+  const text = $('general').value.trim(); if (!text) return;
+  if (S.approved) return alert('This thumbnail is approved, so notes are closed.');
+  const {id} = await api('/api/note', {version: cur, x: null, y: null, text});
+  S.notes.push({id, version: cur, x: null, y: null, text}); $('general').value = ''; render();
+};
+$('send').onclick = async () => {
+  const open = S.notes.filter(n => !n.reply && (n.text || '').trim());
+  if (!open.length) return alert('No notes to send yet. Click the thumbnail to pin one, or add a general note.');
+  await api('/api/submit', {status: 'notes', version: cur});
+  $('banner').innerHTML = '<div class="banner wait">Notes sent. The next version will show up here on its own.</div>';
+  $('send').disabled = true; $('approve').disabled = true; waitForNext();
+};
+$('approve').onclick = async () => {
+  if (!confirm(`Approve v${cur} and save it to the project's THUMBNAIL folder?`)) return;
+  const r = await api('/api/submit', {status: 'approved', version: cur});
+  $('banner').innerHTML = `<div class="banner">Approved v${cur}. Saved to ${esc(r.exported)}</div>`;
+  $('approve').disabled = true; $('send').disabled = true; $('approve').textContent = 'Approved';
+};
+// after "Send notes" the server exits; poll until the next server (same port) is back with a new version
+function waitForNext() {
+  const n = S.versions.length;
+  const t = setInterval(async () => {
+    try { const s = await (await fetch('/api/state')).json(); if (s.versions.length > n) { clearInterval(t); S = s; cur = null; load(); } } catch (e) {}
+  }, 3000);
+}
+load();
+</script></body></html>

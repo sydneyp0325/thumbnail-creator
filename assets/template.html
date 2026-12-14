@@ -1,0 +1,170 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>thumbnail</title>
+<style>
+/*FONTS*/
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1280px;height:720px;overflow:hidden;background:#000}
+#c{position:relative;width:1280px;height:720px;overflow:hidden}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.dim{position:absolute;inset:0}
+.el{position:absolute}
+.person img{display:block;height:100%;width:auto}
+.txt{font-family:'Inter Black',sans-serif;font-weight:900;line-height:.92;letter-spacing:-.02em;white-space:pre-line}
+.txt .line{display:block}
+.txt .box{display:inline;padding:.02em .16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+svg.ov{position:absolute;inset:0;width:1280px;height:720px;pointer-events:none}
+#qa{display:none}
+</style></head>
+<body><div id="c"></div><pre id="qa"></pre>
+<script>
+const S = __SPEC__, B = __BRAND__, W = 1280, H = 720;
+const c = document.getElementById('c'), warn = [];
+const col = v => (v === 'accent' ? B.accent : v === 'dark' ? B.dark : v === 'light' ? B.light : v);
+const px = (f, total) => (typeof f === 'number' && f <= 1.5 ? f * total : f);   // fractions or pixels
+
+// background
+const bg = S.background || {};
+const bgEl = document.createElement('div'); bgEl.className = 'bg';
+bgEl.style.background = col(bg.color || 'dark');
+if (bg.image) {
+  bgEl.style.backgroundImage = `url(${bg.image})`; bgEl.style.backgroundSize = 'cover';
+  bgEl.style.backgroundPosition = bg.position || 'center';
+  if (bg.blur) bgEl.style.filter = `blur(${bg.blur}px)`;
+  if (bg.blur) bgEl.style.inset = `-${bg.blur * 2}px`;
+}
+c.appendChild(bgEl);
+if (bg.dim || bg.gradient) {
+  const d = document.createElement('div'); d.className = 'dim';
+  d.style.background = bg.gradient || `rgba(0,0,0,${bg.dim})`;
+  c.appendChild(d);
+}
+
+function place(el, o, z) {
+  el.classList.add('el'); el.style.zIndex = o.z ?? z;
+  if (o.rotate) el.style.transform = `rotate(${o.rotate}deg)`;
+  c.appendChild(el); return el;
+}
+
+// images (props, logos, screenshots)
+(S.images || []).forEach(o => {
+  const el = document.createElement('img'); el.src = o.src;
+  el.style.left = px(o.x, W) + 'px'; el.style.top = px(o.y, H) + 'px'; el.style.width = px(o.w, W) + 'px';
+  if (o.radius) el.style.borderRadius = o.radius + 'px';
+  if (o.shadow !== false) el.style.filter = 'drop-shadow(0 12px 28px rgba(0,0,0,.55))';
+  if (o.border) el.style.border = `${o.border_px || 6}px solid ${col(o.border)}`;
+  place(el, o, 1);
+});
+
+// people: real cutouts. x = horizontal center, height = fraction of the frame, bottom = gap from bottom edge
+(S.people || []).forEach(o => {
+  const wrap = document.createElement('div'); wrap.className = 'person';
+  const h = px(o.height ?? 1.0, H);
+  wrap.style.height = h + 'px';
+  wrap.style.bottom = px(o.bottom ?? 0, H) + 'px';
+  const img = document.createElement('img'); img.src = o.src; wrap.appendChild(img);
+  const f = [];
+  if (o.outline) { const p = o.outline_px || 6, oc = col(o.outline);
+    [[p,0],[-p,0],[0,p],[0,-p],[p*.7,p*.7],[-p*.7,p*.7],[p*.7,-p*.7],[-p*.7,-p*.7]].forEach(([x,y]) => f.push(`drop-shadow(${x}px ${y}px 0 ${oc})`)); }
+  if (o.glow) f.push(`drop-shadow(0 0 ${o.glow_px || 40}px ${col(o.glow)})`);
+  if (o.shadow !== false) f.push('drop-shadow(0 20px 40px rgba(0,0,0,.6))');
+  if (o.brightness || o.contrast || o.saturate) f.push(`brightness(${o.brightness||1}) contrast(${o.contrast||1}) saturate(${o.saturate||1})`);
+  img.style.filter = f.join(' ');
+  place(wrap, o, 2);
+  img.decode().then(() => {}).catch(() => warn.push('person image failed to load'));
+  wrap._o = o;
+});
+
+// text
+(S.texts || []).forEach((o, i) => {
+  const el = document.createElement('div'); el.className = 'txt';
+  const up = a => (a || []).map(w => w.toUpperCase());
+  const accentWords = up(o.accent_words), boxWords = up(o.box_words), underWords = up(o.underline_words), serifWords = up(o.serif_words);
+  const accent = col(o.accent || 'accent');
+  let raw = o.text; if (o.uppercase !== false) raw = raw.toUpperCase();
+  raw.split('\n').forEach(line => {
+    const ln = document.createElement('span'); ln.className = 'line';
+    const inner = document.createElement('span'); if (o.box) { inner.className = 'box'; inner.style.background = col(o.box); }
+    line.split(/(\s+)/).forEach(tok => {
+      const clean = tok.replace(/[^\w$%'-]/g, '').toUpperCase();
+      const hit = l => clean && l.includes(clean);
+      if (!hit(accentWords) && !hit(boxWords) && !hit(underWords) && !hit(serifWords)) { inner.appendChild(document.createTextNode(tok)); return; }
+      const s = document.createElement('span'); s.textContent = tok; s.style.position = 'relative';
+      if (hit(accentWords)) s.style.color = accent;
+      if (hit(serifWords)) { s.style.fontFamily = o.serif_font || "'Instrument Serif', 'Didot', 'Bodoni 72', Georgia, serif"; s.style.fontStyle = 'italic'; s.style.fontWeight = 400; s.style.letterSpacing = '-.01em'; s.style.textTransform = 'none'; }
+      if (hit(boxWords)) { s.style.background = col(o.word_box || 'accent'); s.style.color = col(o.word_box_text || 'light'); s.style.padding = '0 .12em'; s.style.borderRadius = '.08em'; s.style.boxDecorationBreak = 'clone'; }
+      if (hit(underWords)) {   // hand-drawn swoosh under the word
+        const u = document.createElement('span');
+        u.style.cssText = `position:absolute;left:-2%;right:-4%;bottom:-.14em;height:.2em;pointer-events:none`;
+        u.innerHTML = `<svg viewBox="0 0 100 10" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><path d="M2,7 C30,3 60,2 98,5" fill="none" stroke="${col(o.underline || 'accent')}" stroke-width="3.2" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:${Math.max(5, (o.size || 110) * .07)}px"/></svg>`;
+        s.appendChild(u);
+      }
+      inner.appendChild(s);
+    });
+    ln.appendChild(inner); el.appendChild(ln);
+  });
+  el.style.left = px(o.x, W) + 'px'; el.style.top = px(o.y, H) + 'px';
+  el.style.width = px(o.w ?? 0.5, W) + 'px'; el.style.textAlign = o.align || 'left';
+  el.style.color = col(o.color || 'light'); el.style.fontSize = (o.size || 110) + 'px';
+  if (o.line_height) el.style.lineHeight = o.line_height;
+  if (o.stroke) el.style.webkitTextStroke = `${o.stroke_px || 4}px ${col(o.stroke)}`, el.style.paintOrder = 'stroke fill';
+  if (o.shadow !== false) el.style.textShadow = '0 6px 24px rgba(0,0,0,.55)';
+  place(el, o, 3); el._o = o; el._i = i;
+});
+
+// arrows and rings (simple SVG overlays)
+if ((S.shapes || []).length) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'ov');
+  svg.style.zIndex = 4; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  S.shapes.forEach(o => {
+    const color = col(o.color || 'accent'), sw = o.width || 14;
+    if (o.type === 'ring') {
+      const e = document.createElementNS(ns, 'ellipse');
+      e.setAttribute('cx', px(o.x, W)); e.setAttribute('cy', px(o.y, H)); e.setAttribute('rx', px(o.rx || .08, W)); e.setAttribute('ry', px(o.ry || o.rx || .08, W));
+      e.setAttribute('fill', 'none'); e.setAttribute('stroke', color); e.setAttribute('stroke-width', sw); svg.appendChild(e);
+    } else if (o.type === 'arrow') {
+      const [x1, y1] = [px(o.from[0], W), px(o.from[1], H)], [x2, y2] = [px(o.to[0], W), px(o.to[1], H)];
+      const mx = (x1 + x2) / 2 + (o.curve || 0) * (y2 - y1), my = (y1 + y2) / 2 - (o.curve || 0) * (x2 - x1);
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', `M${x1},${y1} Q${mx},${my} ${x2},${y2}`); p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', color); p.setAttribute('stroke-width', sw); p.setAttribute('stroke-linecap', 'round'); svg.appendChild(p);
+      const a = Math.atan2(y2 - my, x2 - mx), L = sw * 3.2;
+      const head = document.createElementNS(ns, 'path');
+      head.setAttribute('d', `M${x2 - L * Math.cos(a - .5)},${y2 - L * Math.sin(a - .5)} L${x2},${y2} L${x2 - L * Math.cos(a + .5)},${y2 - L * Math.sin(a + .5)}`);
+      head.setAttribute('fill', 'none'); head.setAttribute('stroke', color); head.setAttribute('stroke-width', sw);
+      head.setAttribute('stroke-linecap', 'round'); head.setAttribute('stroke-linejoin', 'round'); svg.appendChild(head);
+    }
+  });
+  c.appendChild(svg);
+}
+
+if (S.html) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;z-index:5'; d.innerHTML = S.html; c.appendChild(d); }
+
+// layout pass once fonts/images are in: center people on x, shrink text that doesn't fit, then QA
+Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => {
+  document.querySelectorAll('.person').forEach(p => { p.style.left = (px(p._o.x ?? .7, W) - p.offsetWidth / 2) + 'px'; });
+  document.querySelectorAll('.txt').forEach(t => {
+    if (t._o.fit === false) return;
+    let s = parseFloat(t.style.fontSize);
+    const maxH = t._o.h ? px(t._o.h, H) : H;
+    while (s > 30 && (t.scrollWidth > t.clientWidth + 1 || t.offsetHeight > maxH)) { s -= 2; t.style.fontSize = s + 'px'; }
+    if (s < (t._o.size || 110)) warn.push(`text ${t._i + 1} shrunk from ${t._o.size || 110}px to ${s}px to fit its box`);
+    if (s < 60) warn.push(`text ${t._i + 1} is ${s}px: too small to read in the feed. Fewer words or a wider box`);
+  });
+  const all = [...c.querySelectorAll('.el')];
+  all.forEach(e => {
+    const r = e.getBoundingClientRect();
+    if (e.classList.contains('txt') && (r.left < 0 || r.top < 0 || r.right > W || r.bottom > H)) warn.push(`text ${e._i + 1} runs off the frame`);
+    if (e.classList.contains('txt') && r.right > W * .86 && r.bottom > H * .86) warn.push(`text ${e._i + 1} sits in the bottom-right corner, under YouTube's duration badge`);
+  });
+  const texts = all.filter(e => e.classList.contains('txt'));
+  const words = (S.texts || []).reduce((n, t) => n + t.text.split(/\s+/).filter(Boolean).length, 0);
+  if (words > 6) warn.push(`${words} words of text: thumbnails read best at 1-5 words`);
+  texts.forEach(t => document.querySelectorAll('.person').forEach(p => {
+    const a = t.getBoundingClientRect(), ib = p.querySelector('img').getBoundingClientRect();
+    const b = {left: ib.left, right: ib.right, top: ib.top, bottom: ib.top + ib.height * .45};   // head and face only
+    const ox = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)), oy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    if (ox * oy > .15 * a.width * a.height && (t._o.z ?? 3) > (p._o.z ?? 2)) warn.push(`text ${t._i + 1} overlaps the face: move it or the person`);
+  }));
+  if (new URLSearchParams(location.search).get('check')) document.getElementById('qa').textContent = 'QA_START\n' + warn.join('\n') + '\nQA_END';
+});
+</script></body></html>

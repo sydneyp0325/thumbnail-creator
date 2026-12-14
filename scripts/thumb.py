@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""thumbnail-creator: every step except the review page (review_server.py).
+"""scalr-thumbnail-creator: every step except the review page (review_server.py).
 
   thumb.py research <channel-url-or-@handle> [...] [--per 30] [--scan 150]
         pull each channel's biggest outlier videos (views vs the channel's median) and their thumbnails into

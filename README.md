@@ -13,12 +13,12 @@ It also studies channels: `thumb.py research @channel ...` ranks each channel's 
 - macOS 14+ (Apple Vision subject lift), Python 3, Google Chrome, `ffmpeg`, `yt-dlp`.
 - Optional, for transcription: `whisper-cli` (whisper.cpp) with `~/.cache/whisper-cpp/ggml-large-v3.bin`.
 - A [KIE.ai](https://kie.ai) API key: `KIE_API_KEY=...` in `.env` (see `.env.example`) or in your environment.
-- Install as a skill: clone into `~/.claude/skills/thumbnail-creator` (or symlink it there).
+- Install as a skill: clone into `~/.claude/skills/scalr-thumbnail-creator` (or symlink it there). The folder name is the command name.
 - Photos and research live in a `THUMBNAIL ASSETS` folder (`PHOTOS/`, `STYLE RESEARCH/`), found in Google Drive's `Content OS` or set with `THUMB_ASSETS=/path`.
 
 Make it yours: change `brand.json` (colors, model), `assets/fonts`, and the branding section of `references/style-guide.md`.
 
 ## Use
-In Claude Code: `/thumbnail-creator /path/to/video.mp4`.
+In Claude Code: `/scalr-thumbnail-creator /path/to/video.mp4`.
 
 Built for [@sydneypoeira](https://www.youtube.com/@sydneypoeira). Inter font © The Inter Project Authors, SIL Open Font License.

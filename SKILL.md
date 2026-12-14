@@ -1,9 +1,9 @@
 ---
-name: thumbnail-creator
-description: Sydney's YouTube thumbnail maker for @sydneypoeira. Sydney calls thumbnail-creator and drops the path to a video inside a Content OS project folder; this transcribes it (Whisper, on this Mac), pitches 3 written thumbnail concepts in a style distilled from top outlier thumbnails, and after Sydney picks one, builds it: a KIE.ai-generated background/objects, a real cut-out photo of Sydney from the THUMBNAIL ASSETS photo bank, Inter Black text in SCALR brand colors. Then it opens a Frame.io-style review pane (pinned notes, versions, feed preview next to competitors) for revisions until Sydney clicks Approve, which saves the JPG to the project's THUMBNAIL folder. Also studies new YouTube channels to refresh the thumbnail style. Use whenever Sydney mentions a thumbnail, YouTube thumbnail, thumbnail ideas or concepts, notes on a thumbnail, or wants to study/copy the thumbnail style of channels, even without the word "thumbnail-creator". Use instead of graphics-designer for anything on Sydney's channel. Not for video editing, reels, carousels or ad creative.
+name: scalr-thumbnail-creator
+description: Sydney's YouTube thumbnail maker for @sydneypoeira. Sydney calls /scalr-thumbnail-creator and drops the path to a video inside a Content OS project folder; this transcribes it (Whisper, on this Mac), pitches 3 written thumbnail concepts in a style distilled from top outlier thumbnails, and after Sydney picks one, builds it: a KIE.ai-generated background/objects, a real cut-out photo of Sydney from the THUMBNAIL ASSETS photo bank, Inter Black text in SCALR brand colors. Then it opens a Frame.io-style review pane (pinned notes, versions, feed preview next to competitors) for revisions until Sydney clicks Approve, which saves the JPG to the project's THUMBNAIL folder. Also studies new YouTube channels to refresh the thumbnail style. Use whenever Sydney mentions a thumbnail, YouTube thumbnail, thumbnail ideas or concepts, notes on a thumbnail, or wants to study/copy the thumbnail style of channels, even without the word "scalr-thumbnail-creator". Use instead of graphics-designer for anything on Sydney's channel. Not for video editing, reels, carousels or ad creative.
 ---
 
-# thumbnail-creator
+# scalr-thumbnail-creator
 
 ## Goal
 From one video, a finished 1280x720 YouTube thumbnail that Sydney approved in the review pane, saved as
